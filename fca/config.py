@@ -73,7 +73,7 @@ def load_settings(require_api: bool = True) -> Settings:
         base_url=base_url,
         token=token,
         timeline_date=os.getenv("FCA_TIMELINE_DATE", "").strip() or date.today().isoformat(),
-        delay_seconds=float(os.getenv("FCA_DELAY_SECONDS", "0")),
+        delay_seconds=float(os.getenv("FCA_DELAY_SECONDS", "1")),
         timeout_seconds=float(os.getenv("FCA_TIMEOUT_SECONDS", "120")),
         retries=int(os.getenv("FCA_RETRIES", "4")),
     )
