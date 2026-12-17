@@ -128,15 +128,10 @@
       </div>
     </div>
     <div class="sec">
-      <h3>HOW TO READ THIS</h3>
-      <p class="muted" style="font-size:13px">Each dot is one provision or glossary term, coloured by its sourcebook.</p>
-      <div class="key"><span class="ln thick" style="background:#1f6feb"></span> Cross-references between provisions and terms</div>
-      <div class="key"><span class="ln thick" style="background:#8c959f"></span> Cross-references between sourcebooks (thicker = more)</div>
-    </div>
-    <div class="sec">
-      <h3>OPTIONS</h3>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="blockLinksToggle" checked> Cross-references between sourcebooks</label>
-      <label class="chk"><input type="checkbox" id="provLinksToggle" checked> Cross-references between provisions and terms</label>
+      <h3>KEY AND OPTIONS</h3>
+      <p class="muted" style="font-size:13px">Each dot is one provision or glossary term, coloured by its sourcebook. Tick a line type to show it.</p>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="provLinksToggle"> <span class="ln thick" style="background:#1f6feb"></span> Cross-references between provisions and terms</label>
+      <label class="chk"><input type="checkbox" id="blockLinksToggle"> <span class="ln thick" style="background:#8c959f"></span> Cross-references between sourcebooks (thicker = more)</label>
     </div>
   </aside>
   <div id="stage">
@@ -172,6 +167,15 @@
 const REL = {
   XREF: { color: '#1f6feb', out: 'Refers to', in: 'Referred to by' },   // every cross-reference is one kind
 };
+// how the provision-to-term cross-reference lines are drawn (the legend keeps its own colour)
+const LINK_STYLE = {
+  color: '#1f6feb',      // same blue as the legend
+  width: 0.35,           // screen pixels, was 0.6
+  alpha: 0.07,           // all links, nothing selected (was 0.12)
+  alphaDimmed: 0.025,    // all links, while a node is selected (was 0.04)
+  selWidth: 0.9,         // links of the selected node, was 1.4
+  selAlpha: 0.5,         // links of the selected node, was 0.85
+};
 const GLOSSARY_COLOR = '#8250df';
 const PALETTE = ['#27ae60', '#1a7f37', '#cf222e', '#bf8700', '#16a34a', '#d4518a', '#57606a', '#6b9b00', '#b35900', '#059669', '#9a6700', '#116329'];
 const SPACING = 9;     // world units between neighbouring nodes in a cluster
@@ -188,9 +192,9 @@ let grid = new Map(); const CELL = 16;
 let view = { x: 0, y: 0, k: 1 };      // screen = world * k + (x, y)
 let sel = null, hover = null, neighbours = new Set();
 const relOn = Object.fromEntries(Object.keys(REL).map(r => [r, true]));
-let showProvLines = true, dpr = 1, W = 0, H = 0, pending = false;
+let showProvLines = false, dpr = 1, W = 0, H = 0, pending = false;
 let sizeByDegree = true, maxR = NODE_R, drawOrder = [], degNorm = null;
-let selBlock = null, selPair = null, pairData = null, showBlockLinks = true, hoverLine = null;
+let selBlock = null, selPair = null, pairData = null, showBlockLinks = false, hoverLine = null;
 
 // node radius from the number of distinct connected nodes (only relationship types that are ticked)
 function computeSizes() {
@@ -751,24 +755,24 @@ function draw() {
 
   // all links, faint, batched per relationship type
   if (showProvLines) {
-    ctx.lineWidth = 0.6 * px;
-    ctx.globalAlpha = sel ? 0.04 : 0.12;
+    ctx.lineWidth = LINK_STYLE.width * px;
+    ctx.globalAlpha = sel ? LINK_STYLE.alphaDimmed : LINK_STYLE.alpha;
     for (const rel in REL) {
       if (!relOn[rel]) continue;
       ctx.beginPath();
       for (const l of links) if (l.rel === rel) { ctx.moveTo(l.s.x, l.s.y); ctx.lineTo(l.t.x, l.t.y); }
-      ctx.strokeStyle = REL[rel].color; ctx.stroke();
+      ctx.strokeStyle = LINK_STYLE.color; ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
 
   // links of the selected node
   if (sel) {
-    ctx.lineWidth = 1.4 * px; ctx.globalAlpha = 0.85;
+    ctx.lineWidth = LINK_STYLE.selWidth * px; ctx.globalAlpha = LINK_STYLE.selAlpha;
     for (const e of adj.get(sel.id)) {
       if (!relOn[e.rel]) continue;
       ctx.beginPath(); ctx.moveTo(sel.x, sel.y); ctx.lineTo(e.node.x, e.node.y);
-      ctx.strokeStyle = REL[e.rel].color; ctx.stroke();
+      ctx.strokeStyle = LINK_STYLE.color; ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
