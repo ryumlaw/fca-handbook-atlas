@@ -6,6 +6,8 @@ You can then browse it, search it, and see how provisions and glossary terms ref
 - The handbook data is **not** included here. You download your own copy.
 - It is an experiment. It is not an official FCA product. For accurate information, use the [FCA Handbook website](https://www.handbook.fca.org.uk/).
 
+![Graph of provisions and glossary terms](images/graph_example.png)
+
 ## What you need
 
 - **Python 3.10 or newer.** Get it from [python.org](https://www.python.org/downloads/). Tested with 3.13.
