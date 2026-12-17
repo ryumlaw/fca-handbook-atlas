@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FCA Handbook Atlas – Update</title>
+<style>
+  :root { --primary: #2c3e50; --accent: #27ae60; --success: #27ae60; --warning: #e67e22; --error: #e74c3c; --muted: #7f8c8d; --border: #ecf0f1; --bg: #fafbfc; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; color: var(--primary); background: #fff; }
+  header { background: #fff; border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.5px; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+  nav { display: flex; gap: 2px; align-items: center; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 0; margin-right: 12px; transition: color 0.2s; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--primary); }
+  nav a.on { font-weight: 600; color: var(--accent); border-bottom-color: var(--accent); }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  button { font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; padding: 8px 14px; border: 1px solid #cfd8dc; border-radius: 6px; background: #fff; color: var(--primary); cursor: pointer; transition: all 0.2s; }
+  button.small { padding: 4px 10px; font-size: 13px; }
+  button:hover { border-color: var(--accent); background: var(--bg); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { opacity: 0.9; }
+  button.danger { color: var(--error); }
+  button.danger:hover { background: rgba(231, 76, 60, 0.05); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .stats { margin-top: 14px; display: flex; gap: 24px; flex-wrap: wrap; }
+  .stats span { font-size: 13px; color: var(--muted); }
+  .stats b { font-size: 14px; color: var(--primary); font-weight: 600; }
+  .stamp { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: #fff; background: var(--muted); white-space: nowrap; }
+  .loaded { background: var(--success); } .fetched { background: var(--accent); } .stale { background: var(--warning); }
+  .fetch_error, .load_error { background: var(--error); }
+  pre { font-family: inherit; background: #f5f5f5; color: var(--primary); padding: 14px; border-radius: 6px; max-height: 220px; overflow: auto; margin: 12px 0 0; font-size: 13px; border: 1px solid var(--border); }
+  details { border-top: 1px solid var(--border); } details:first-of-type { border-top: 0; }
+  summary { padding: 12px 0; cursor: pointer; display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 500; }
+  summary:hover { color: var(--accent); }
+  summary .code { font-weight: 600; width: 80px; }
+  .bar { width: 120px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--success); }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 10px; }
+  td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+  td.id { width: 110px; color: var(--muted); }
+  td.n { color: var(--muted); font-size: 13px; white-space: nowrap; } td.err { color: var(--error); font-size: 13px; }
+  input[type=search] { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 260px; background: #fff; }
+  input[type=search]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1); }
+  .muted { color: var(--muted); }
+  .unit { display: flex; align-items: center; gap: 10px; padding: 12px 0; font-size: 14px; border-top: 1px solid var(--border); }
+  .unit:first-child { border-top: 0; padding-top: 0; }
+  .unit .grow { min-width: 140px; }
+  .warning { margin: 16px 24px 0; padding: 12px 16px; background: rgba(230, 126, 34, 0.08); border: 1px solid var(--warning); border-radius: 6px; font-size: 14px; }
+  .warning a { color: var(--primary); }
+</style>
+</head>
+<body>
+<header>
+  <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 20px;">
+    <h1 style="width: 280px; margin: 0; text-align: center;">FCA Handbook Atlas</h1>
+    <nav><a href="/">Home</a><a href="/update" class="on">Update</a><a href="/browse">Browse</a><a href="/graph">Graph</a></nav>
+  </div>
+</header>
+<div class="warning"><b>This is a test, for experimenting only.</b> Do not rely on the data here. It only holds what you have loaded yourself, so it may be out of date or incomplete. For accurate information, use the official <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>.</div>
+<main>
+  <div class="card">
+    <div class="section-title">Console</div>
+    <div class="row">
+      <div class="grow"><b>Job:</b> <span id="job-label" class="muted">none</span></div>
+      <button class="danger" id="btn-stop" onclick="stopJob()" disabled>Stop</button>
+    </div>
+    <pre id="job-log"></pre>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Tree and glossary</div>
+    <div id="tg"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Chapters by sourcebook</div>
+    <div class="row">
+      <button id="btn-pending" class="primary" onclick="run('pending','','both')" title="Download every chapter not downloaded yet (or changed), then load everything not loaded yet">Fetch &amp; load all pending / changed chapters</button>
+      <button id="btn-loadall" onclick="run('pending','','load')" title="No download: load every saved file that is not in the database yet">Load all fetched chapters</button>
+    </div>
+    <div class="row stats" id="stats"></div>
+    <div class="row" style="margin:18px 0 6px">
+      <input type="search" id="filter" placeholder="Filter (e.g. PRIN, sysc4)" oninput="renderBooks(true)" class="grow">
+    </div>
+    <div id="books"><p class="muted">Loading…</p></div>
+  </div>
+</main>
+
+<script>
+let state = null, lastBooks = "", wasRunning = false;
+const open = new Set();
+const stamp = s => s ? new Date(s).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
+  const j = await r.json();
+  if (!r.ok) alert(j.error || r.statusText);
+  refresh();
+}
+const run = (action, id, step) => post("/api/run", {action, id, step});
+const stopJob = () => post("/api/stop");
+
+function badge(status, stale) {
+  return `<span class="badge ${esc(status)}">${esc(status.replace("_", " "))}</span>` +
+         (stale ? ` <span class="badge stale">changed</span>` : "");
+}
+
+function renderTop() {
+  const u = state.units, t = state.totals, j = state.job;
+  document.getElementById("tg").innerHTML = unitRow("Handbook tree", "handbook", u.tree) + unitRow("Glossary", "glossary", u.glossary);
+  document.getElementById("stats").innerHTML =
+    `<span>Chapters <b>${t.loaded}</b> / ${t.chapters} loaded</span>` +
+    `<span>Fetched, not loaded <b>${t.fetched}</b></span>` +
+    `<span>Not downloaded <b>${t.pending}</b></span>` +
+    (t.errors ? `<span style="color:var(--err)">Errors <b>${t.errors}</b></span>` : "") +
+    (t.stale ? `<span style="color:var(--warn)">Changed <b>${t.stale}</b></span>` : "");
+
+  document.getElementById("job-label").textContent =
+    j.label ? `${j.label} — ${j.running ? "running since " + j.started : j.result + " (" + j.finished + ")"}` : "none";
+  const logEl = document.getElementById("job-log");
+  const atBottom = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 5;
+  logEl.textContent = j.log.join("\n");
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+  document.getElementById("btn-stop").disabled = !j.running;
+  document.querySelectorAll("button[data-run], #btn-pending, #btn-loadall")
+    .forEach(b => b.disabled = j.running);
+  document.getElementById("btn-pending").disabled = j.running || !t.chapters;
+  document.getElementById("btn-loadall").disabled = j.running || !t.fetched;
+}
+
+function unitRow(name, kind, x) {
+  const busy = state.job.running ? "disabled" : "";
+  const status = x ? badge(x.status, x.stale) : badge("pending");
+  const date = x ? `<span class="stamp">${stamp(x.loaded_at || x.fetched_at)}</span>` : "";
+  return `<div class="unit">
+      <b class="grow">${name}</b>
+      ${status} ${date}
+      <button class="small" data-run ${busy} title="Download the ${name.toLowerCase()} from the API (no load)" onclick="run('${kind}','','fetch')">Fetch</button>
+      <button class="small" data-run ${busy || (x ? "" : "disabled")} title="Load the saved file into the database (no download)" onclick="run('${kind}','','load')">Load</button>
+      <button class="small primary" data-run ${busy} title="Fetch, then load" onclick="run('${kind}','','both')">Fetch &amp; load</button>
+    </div>`;
+}
+
+function renderBooks(force) {
+  const key = JSON.stringify(state.sourcebooks) + state.job.running;
+  if (!force && key === lastBooks) return;
+  lastBooks = key;
+  const el = document.getElementById("books");
+  if (!state.sourcebooks.length) {
+    el.innerHTML = `<p class="muted">No chapters yet. Start with <b>Fetch &amp; load handbook tree</b>.</p>`;
+    return;
+  }
+  const q = document.getElementById("filter").value.trim().toLowerCase();
+  const busy = state.job.running ? "disabled" : "";
+  el.innerHTML = state.sourcebooks.map(b => {
+    const chs = q && !(b.code + " " + b.label).toLowerCase().includes(q)
+      ? b.chapters.filter(c => (c.chapter_id + " " + c.label).toLowerCase().includes(q)) : b.chapters;
+    if (!chs.length) return "";
+    const pct = b.total ? Math.round(100 * b.loaded / b.total) : 0;
+    const rows = chs.map(c => `<tr>
+        <td class="id">${esc(c.chapter_id)}</td><td>${esc(c.label)}</td>
+        <td>${badge(c.status, c.stale)}</td>
+        <td class="n">${c.provisions ? c.provisions + " prov." : ""}</td>
+        <td class="stamp">${stamp(c.loaded_at || c.fetched_at)}</td>
+        <td class="d"><button class="small" data-run ${busy} title="Download this chapter again from the API (no load)" onclick="run('chapter','${esc(c.chapter_id)}','fetch')">Fetch</button>
+          <button class="small" data-run ${busy || (c.status === "pending" ? "disabled" : "")} title="Load the saved file into the database (no download)" onclick="run('chapter','${esc(c.chapter_id)}','load')">Load</button></td>
+      </tr>${c.error ? `<tr><td></td><td colspan="5" class="err">${esc(c.error)}</td></tr>` : ""}`).join("");
+    return `<details data-id="${esc(b.id)}" ${open.has(b.id) || q ? "open" : ""}>
+      <summary>
+        <span class="code">${esc(b.code)}</span><span class="grow">${esc(b.label)}</span>
+        ${b.errors ? `<span class="badge fetch_error">${b.errors} error</span>` : ""}
+        ${b.stale ? `<span class="badge stale">${b.stale} changed</span>` : ""}
+        ${b.fetched ? `<span class="badge fetched">${b.fetched} to load</span>` : ""}
+        <span class="muted">${b.loaded}/${b.total}</span><span class="bar"><i style="width:${pct}%"></i></span>
+        <button class="small" data-run ${busy} title="Download chapters not downloaded yet (or changed); already-saved files are skipped" onclick="event.preventDefault(); run('sourcebook','${esc(b.id)}','fetch')">Fetch</button>
+        <button class="small" data-run ${busy || (b.fetched ? "" : "disabled")} title="Load saved files not in the database yet (no download)" onclick="event.preventDefault(); run('sourcebook','${esc(b.id)}','load')">Load</button>
+        <button class="small primary" data-run ${busy} title="Fetch, then load" onclick="event.preventDefault(); run('sourcebook','${esc(b.id)}','both')">Fetch &amp; load</button>
+      </summary>
+      <table>${rows}</table>
+    </details>`;
+  }).join("");
+  el.querySelectorAll("details").forEach(d =>
+    d.addEventListener("toggle", () => d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id)));
+}
+
+async function refresh() {
+  try {
+    state = await (await fetch("/api/state")).json();
+    renderTop(); renderBooks(false);
+    wasRunning = state.job.running;
+  } catch (e) { document.getElementById("job-label").textContent = "server not reachable"; }
+}
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

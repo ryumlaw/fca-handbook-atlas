@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FCA Handbook Atlas – browse</title>
+<style>
+  :root { --primary: #2c3e50; --accent: #27ae60; --success: #27ae60; --warning: #e67e22; --error: #e74c3c; --muted: #7f8c8d; --border: #ecf0f1; --bg: #fafbfc; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; color: var(--primary); background: #fff; }
+  header { background: #fff; border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.5px; }
+  nav { display: flex; gap: 2px; align-items: center; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 0; margin-right: 12px; transition: color 0.2s; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--primary); }
+  nav a.on { font-weight: 600; color: var(--accent); border-bottom-color: var(--accent); }
+  .grow { flex: 1; }
+  input[type=search] { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 320px; background: #fff; color: var(--primary); transition: all 0.2s; }
+  input[type=search]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1); }
+  .warning { margin: 16px 24px 0; padding: 12px 16px; background: rgba(230, 126, 34, 0.08); border: 1px solid var(--warning); border-radius: 6px; font-size: 14px; }
+  .warning a { color: var(--primary); }
+  .toolbar { padding: 16px 24px 0; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-width: 0; }
+  #side { max-height: calc(100vh - 250px); overflow: auto; position: sticky; top: 24px; align-self: start; }
+  .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .crumbs a, a.node { color: var(--accent); text-decoration: none; cursor: pointer; transition: color 0.2s; }
+  a.node:hover, .crumbs a:hover { color: var(--primary); text-decoration: underline; }
+  a.node.missing { color: var(--muted); text-decoration: line-through; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 8px; border-radius: 6px; margin-bottom: 2px; }
+  ul.list li.cur { background: rgba(39, 174, 96, 0.1); }
+  .kind { display: inline-block; min-width: 60px; font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 500; letter-spacing: 0.5px; }
+  .snip { font-size: 13px; color: var(--muted); margin-left: 68px; margin-top: 4px; } .snip mark { background: #fffacd; color: var(--primary); font-weight: 500; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.3px; }
+  .meta { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .meta span { margin-right: 16px; }
+  .content { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 16px; overflow-x: auto; }
+  .content a { color: var(--accent); text-decoration: none; }
+  .content a:hover { text-decoration: underline; }
+  h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+  h3.sec { font-size: 16px; margin: 24px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  table.links { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.links td { padding: 8px 6px; border-top: 1px solid var(--border); vertical-align: top; }
+  table.links td.rel { color: var(--muted); width: 120px; white-space: nowrap; font-size: 12px; }
+  .muted { color: var(--muted); } .err { color: var(--error); }
+  .prov { margin: 12px 0 16px; } .prov-head { font-weight: 600; margin-bottom: 6px; }
+  .prov .content { border-top: 0; margin-top: 4px; padding-top: 0; }
+  ul.contents { margin-top: 10px; } ul.contents li { padding: 6px 0; border-top: 1px solid var(--border); }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--primary); cursor: pointer; transition: all 0.2s; font-size: 13px; }
+  button:hover { border-color: var(--accent); background: var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 20px;">
+    <h1 style="width: 280px; margin: 0; text-align: center;">FCA Handbook Atlas</h1>
+    <nav><a href="/">Home</a><a href="/update">Update</a><a href="/browse" class="on">Browse</a><a href="/graph">Graph</a></nav>
+  </div>
+</header>
+<div class="warning"><b>This is a test, for experimenting only.</b> Do not rely on the data here. It only holds what you have loaded yourself, so it may be out of date or incomplete. For accurate information, use the official <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>.</div>
+<div class="toolbar"><input type="search" id="q" placeholder="Search provisions…" autocomplete="off"></div>
+<main>
+  <div class="card" id="side"></div>
+  <div class="card" id="detail"><p class="muted">Loading…</p></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KIND = {block:"block", sourcebook:"book", chapter:"chapter", section:"section", provision:"provision", term:"term", document:"doc"};
+let current = null, searching = false;
+
+async function api(path) {
+  const r = await fetch(path);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const nodeLink = (id, label, kind, exists = true) =>
+  `<a class="node${exists ? "" : " missing"}" data-id="${esc(id)}" title="${esc(id)}">${esc(label || id)}</a>`;
+const kindTag = k => `<span class="kind">${esc(KIND[k] || k || "")}</span>`;
+
+// ---- navigation (hash = node id, so Back/Forward work)
+function go(id) { location.hash = "node=" + encodeURIComponent(id || ""); }
+window.addEventListener("hashchange", route);
+async function route() {
+  const id = decodeURIComponent((location.hash.match(/node=([^&]*)/) || [])[1] || "");
+  try { show(await api("/api/node?id=" + encodeURIComponent(id))); }
+  catch (e) { $("detail").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+async function followLink(href) {
+  try { const d = await api("/api/node?link=" + encodeURIComponent(href)); go(d.id); }
+  catch (e) {
+    if (/^https?:/i.test(href)) window.open(href, "_blank", "noopener");
+    else alert(e.message);
+  }
+}
+
+// ---- rendering
+function crumbs(list) {
+  return `<div class="crumbs">${nodeLink("", "Handbook", "root")}` +
+    list.map(c => " › " + (c.kind === "glossary" ? "Glossary" : nodeLink(c.id, c.label, c.kind))).join("") + `</div>`;
+}
+
+function safeHtml(html) {  // the HTML comes from the FCA API: drop scripts and inline handlers
+  const doc = new DOMParser().parseFromString(html || "", "text/html");
+  doc.querySelectorAll("script,style,iframe,object,embed,form").forEach(n => n.remove());
+  doc.querySelectorAll("*").forEach(el => [...el.attributes].forEach(a => {
+    if (a.name.startsWith("on") || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  }));
+  return doc.body.innerHTML;
+}
+
+function mergeRels(rows) {  // same target reached via several relations (e.g. text link + metadata) -> one line
+  const byId = new Map();
+  for (const e of rows) {
+    const m = byId.get(e.id);
+    if (m) { if (!m.rel.split(", ").includes(e.rel)) m.rel += ", " + e.rel; }
+    else byId.set(e.id, {...e});
+  }
+  return [...byId.values()];
+}
+
+function linkSections(d) {
+  // An item in both lists (e.g. provision USES_TERM firm, and firm USED_IN provision) is one relationship
+  // recorded on both sides: show it once, under "Links from here", marked ↔.
+  const out = mergeRels(d.out), inc = mergeRels(d.in);
+  const both = new Set(out.map(e => e.id).filter(id => inc.some(e => e.id === id)));
+  out.forEach(e => { if (both.has(e.id)) e.rel += " ↔"; });
+  const onlyIn = inc.filter(e => !both.has(e.id));
+  return `<h3>Links from here (${out.length})</h3>${linkTable(out, "none")}
+    ${both.size ? `<p class="muted" style="font-size:12px">↔ = also links back here</p>` : ""}
+    <h3>Linked from (${onlyIn.length})</h3>${linkTable(onlyIn, "none")}`;
+}
+
+function linkTable(rows, emptyText) {
+  if (!rows.length) return `<p class="muted">${emptyText}</p>`;
+  return `<table class="links">${rows.map(e => `<tr><td class="rel">${esc(e.rel)}</td>
+    <td>${kindTag(e.kind)}${nodeLink(e.id, e.label, e.kind, e.exists)}${e.exists ? "" : ' <span class="muted">(not loaded)</span>'}</td></tr>`).join("")}</table>`;
+}
+
+function contents(children) {  // block / sourcebook / root: list what is inside
+  return `<ul class="list contents">${children.map(c => `<li>${kindTag(c.kind)}${nodeLink(c.id, c.label, c.kind)}
+    ${c.kind === "chapter" ? (c.provisions ? `<span class="muted"> · ${c.provisions} provisions</span>`
+                                           : `<span class="muted"> · not fetched yet</span>`) : ""}</li>`).join("")}</ul>`;
+}
+
+function outline(d) {  // chapter / section: the provisions themselves, grouped by section
+  if (!d.outline.length)
+    return `<p class="muted">No provisions loaded for this ${d.kind} yet. Fetch it on the <a href="/update">Update</a> page.</p>`;
+  return d.outline.map(g => `
+    ${d.kind === "chapter" ? `<h3 class="sec">${g.id ? nodeLink(g.id, g.label, "section") : esc(g.label)}</h3>` : ""}
+    ${g.provisions.map(p => `<div class="prov">
+        <div class="prov-head">${nodeLink(p.id, p.name, "provision")} <span class="muted">${esc(p.type || "")}</span>
+          ${p.subsection ? `<span class="muted"> · ${esc(p.subsection)}</span>` : ""}</div>
+        <div class="content">${safeHtml(p.html)}</div></div>`).join("")}`).join("");
+}
+
+function show(d) {
+  current = d;
+  const meta = Object.entries(d.meta || {}).map(([k, v]) =>
+    k === "link" && /^https?:/i.test(v) ? `<span>${esc(k)}: <a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a></span>`
+                                         : `<span>${esc(k)}: ${esc(v)}</span>`).join("");
+  $("detail").innerHTML = `${crumbs(d.breadcrumbs || [])}
+    <h2>${kindTag(d.kind)} ${esc(d.title || d.id || "")}</h2>
+    <div class="meta">${d.id ? `<span>id: ${esc(d.id)}</span>` : ""}${meta}</div>
+    ${d.html ? `<div class="content">${safeHtml(d.html)}</div>` : ""}
+    ${d.outline ? outline(d) : d.children.length ? contents(d.children) : ""}
+    ${d.kind === "root" ? "" : `
+      ${linkSections(d)}`}`;
+  window.scrollTo(0, 0);
+  if (!searching) sidebar(d);
+}
+
+async function sidebar(d) {
+  let list = d, title = d.title;
+  if (!d.children.length && d.breadcrumbs && d.breadcrumbs.length) {  // a leaf: show its siblings
+    const parent = d.breadcrumbs[d.breadcrumbs.length - 1];
+    if (parent.kind !== "glossary") {
+      try { list = await api("/api/node?id=" + encodeURIComponent(parent.id)); title = list.title; } catch (e) {}
+    }
+  }
+  const items = list.children || [];
+  $("side").innerHTML = `<b>${esc(title || "Contents")}</b>` + (items.length
+    ? `<ul class="list">${items.map(c => `<li class="${c.id === d.id ? "cur" : ""}">${kindTag(c.kind)}${nodeLink(c.id, c.label, c.kind)}</li>`).join("")}</ul>`
+    : `<p class="muted">${d.kind === "chapter" ? "No provisions yet: fetch this chapter on the Update page." : "Nothing below this."}</p>`);
+}
+
+// ---- search
+let timer;
+$("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(doSearch, 300); });
+async function doSearch() {
+  const q = $("q").value.trim();
+  searching = !!q;
+  if (!q) { if (current) sidebar(current); return; }
+  try {
+    const res = await api("/api/search?q=" + encodeURIComponent(q));
+    $("side").innerHTML = `<b>Results for “${esc(q)}”</b> <button onclick="clearSearch()">clear</button>` +
+      (res.length ? `<ul class="list">${res.map(r => `<li>${kindTag(r.kind)}${nodeLink(r.id, r.label, r.kind)}
+          <div class="snip">${esc(r.snippet).replace(/\x02/g, "<mark>").replace(/\x03/g, "</mark>")}</div></li>`).join("")}</ul>`
+                  : `<p class="muted">No match.</p>`);
+  } catch (e) { $("side").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function clearSearch() { $("q").value = ""; searching = false; if (current) sidebar(current); }
+
+// ---- clicks: our node links, and links inside the provision / term HTML
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("a");
+  if (!a) return;
+  if (a.classList.contains("node")) { ev.preventDefault(); go(a.dataset.id); return; }
+  if (a.closest(".content") && a.getAttribute("href")) { ev.preventDefault(); followLink(a.getAttribute("href")); }
+});
+
+route();
+</script>
+</body>
+</html>

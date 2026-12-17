@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FCA Handbook Atlas – Graph Explorer</title>
+<style>
+  :root { --primary: #2c3e50; --accent: #27ae60; --success: #27ae60; --warning: #e67e22; --error: #e74c3c; --muted: #7f8c8d; --border: #ecf0f1; --bg: #fafbfc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  .warning { margin: 16px 24px 0; padding: 12px 16px; background: rgba(230, 126, 34, 0.08); border: 1px solid var(--warning); border-radius: 6px; font-size: 14px; }
+  .warning a { color: var(--primary); }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--primary); background: #fff;
+         display: flex; flex-direction: column; overflow: hidden; }
+  header { background: #fff; border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  header h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.5px; }
+  nav { display: flex; gap: 2px; align-items: center; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 0; margin-right: 12px; transition: color 0.2s; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--primary); }
+  nav a.on { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 24px 20px 24px; }
+  input, select, button { font: inherit; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--primary); font-size: 13px; }
+  button { cursor: pointer; transition: all 0.2s; }
+  button:hover { border-color: var(--accent); background: var(--bg); }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .muted { color: var(--muted); }
+  #zoom { position: absolute; left: 12px; bottom: 10px; z-index: 2; font-size: 12px; font-variant-numeric: tabular-nums;
+          background: rgba(255,255,255,.9); padding: 2px 8px; border-radius: 4px; }
+  .how { font-size: 13px; padding-left: 18px; margin-top: 6px; }
+  .how li { margin: 4px 0; }
+  .key { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; }
+  .key .ln.thick { width: 28px; height: 5px; border-radius: 3px; }
+  #left { width: 320px; border-right: 1px solid var(--border); border-left: 0; }
+  #right { width: 300px; }
+  #right .sec { flex: 1 1 50%; min-height: 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--border); }
+  #right #details { flex: 1 1 50%; min-height: 0; overflow-y: auto; }
+  #right #blocks { flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px; }
+  #left button { font-size: 13px; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #stage { flex: 1; position: relative; min-width: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #fff; cursor: grab; touch-action: none; }
+  #cv.panning { cursor: grabbing; }
+  #cv.hover { cursor: pointer; }
+  #tip { position: absolute; pointer-events: none; background: var(--primary); color: #fff; font-size: 12px;
+         padding: 6px 10px; border-radius: 4px; white-space: nowrap; display: none; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  aside { width: 340px; border-left: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
+  .sec { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .sec h3 { font-size: 12px; color: var(--muted); letter-spacing: .05em; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
+  #details { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; cursor: pointer; border: 0; background: none; padding: 4px 0; text-align: left; }
+  .legend-item:hover span { color: var(--accent); }
+  details.mod { margin: 2px 0; }
+  details.mod > summary { cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; padding: 5px 0; }
+  details.mod > summary::-webkit-details-marker { display: none; }
+  details.mod > summary::before { content: '\25B8  '; color: var(--muted); }
+  details.mod[open] > summary::before { content: '\25BE  '; }
+  .legend-item.sub { padding-left: 18px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .ln { width: 20px; height: 2px; flex-shrink: 0; border-radius: 1px; }
+  label.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 6px 0; cursor: pointer; }
+  .title { font-weight: 600; font-size: 16px; word-break: break-word; color: var(--primary); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: #fff; margin: 6px 6px 0 0; background: var(--accent); }
+  .grp { margin-top: 14px; }
+  .grp h4 { font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .item { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid var(--border);
+          background: #fff; border-radius: 0 4px 4px 0; padding: 6px 10px; margin: 3px 0; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .item:hover { background: var(--bg); border-left-color: var(--accent); }
+  .brow { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 4px 0;
+          font-size: 13px; cursor: pointer; border-radius: 4px; text-align: left; }
+  .brow:hover { background: var(--bg); }
+  .brow .nm { width: 64px; flex-shrink: 0; }
+  .brow .bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .brow .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+  .brow .num { width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .title .dot { display: inline-block; vertical-align: middle; }
+  table.matrix { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.matrix th { padding: 6px 8px; font-size: 12px; white-space: nowrap; color: var(--muted); }
+  table.matrix td.mx { border: 1px solid var(--border) !important; padding: 8px 10px; text-align: center; cursor: pointer; min-width: 52px; }
+  table.matrix td.mx:hover { background: var(--bg); outline: 2px solid var(--accent); }
+  table.matrix td.diag { background: var(--bg); color: var(--muted); font-style: italic; cursor: default; }
+  .readbtn { margin-top: 10px; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .readbtn:hover { opacity: 0.9; }
+  /* reader pop-up */
+  #reader { position: fixed; inset: 0; background: rgba(44, 62, 80, .5); display: none; z-index: 50;
+            align-items: center; justify-content: center; }
+  #reader.open { display: flex; }
+  #reader .card { background: #fff; border-radius: 8px; width: min(1000px, 96vw); max-height: 86vh;
+                  display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  #reader .head { padding: 18px 22px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: flex-start; }
+  #reader .head .grow { flex: 1; min-width: 0; }
+  #reader h2 { font-size: 18px; word-break: break-word; color: var(--primary); }
+  #reader .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  #reader .meta span { margin-right: 14px; color: var(--muted); font-size: 13px; }
+  #reader .close { font-size: 18px; line-height: 1; padding: 2px 9px; }
+  #reader .body { padding: 14px 22px 20px; overflow: auto; }
+  #reader .body a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  #reader .body a:hover { text-decoration: underline; }
+  #reader .body table { border-collapse: collapse; margin: 8px 0; }
+  #reader .body td, #reader .body th { border: 1px solid var(--border); padding: 6px 10px; vertical-align: top; }
+  #reader .body p, #reader .body li { margin: 6px 0; }
+  #reader .body ol, #reader .body ul { padding-left: 24px; }
+  #reader .foot { padding: 10px 22px; border-top: 1px solid var(--border); font-size: 13px; display: flex; gap: 14px; }
+  #reader .foot a { color: var(--accent); text-decoration: none; }
+  #reader .foot a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 20px;">
+    <h1 style="width: 280px; margin: 0; text-align: center;">FCA Handbook Atlas</h1>
+    <nav><a href="/">Home</a><a href="/update">Update</a><a href="/browse">Browse</a><a href="/graph" class="on">Graph</a></nav>
+  </div>
+</header>
+<div class="warning"><b>This is a test, for experimenting only.</b> Do not rely on the data here. It only holds what you have loaded yourself, so it may be out of date or incomplete. For accurate information, use the official <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>.</div>
+<main>
+  <aside id="left">
+    <div class="sec">
+      <h3>GRAPH</h3>
+      <div style="font-size:13px;"><span class="muted" id="status">Loading…</span></div>
+    </div>
+    <div class="sec">
+      <h3>FIND AND VIEW</h3>
+    <input id="search" list="labels" placeholder="Find a provision or term…" style="width:100%">
+    <datalist id="labels"></datalist>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+  <button id="fit">Fit all</button>
+  <button id="matrixBtn">Cross-reference table</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>HOW TO READ THIS</h3>
+      <p class="muted" style="font-size:13px">Each dot is one provision or glossary term, coloured by its sourcebook.</p>
+      <div class="key"><span class="ln thick" style="background:#1f6feb"></span> Cross-references between provisions and terms</div>
+      <div class="key"><span class="ln thick" style="background:#8c959f"></span> Cross-references between sourcebooks (thicker = more)</div>
+    </div>
+    <div class="sec">
+      <h3>OPTIONS</h3>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="blockLinksToggle" checked> Cross-references between sourcebooks</label>
+      <label class="chk"><input type="checkbox" id="provLinksToggle" checked> Cross-references between provisions and terms</label>
+    </div>
+  </aside>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="tip"></div>
+    <div id="zoom"></div>
+  </div>
+  <aside id="right">
+    <div class="sec">
+      <h3>MODULES AND SOURCEBOOKS</h3>
+      <div id="blocks"></div>
+    </div>
+    <div id="details"><p class="muted">Click a dot to see its details.</p></div>
+  </aside>
+</main>
+<div id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+  <div class="card">
+    <div class="head">
+      <div class="grow">
+        <div class="crumbs" id="readerCrumbs"></div>
+        <h2 id="readerTitle"></h2>
+        <div class="meta" id="readerMeta"></div>
+      </div>
+      <button class="close" id="readerClose" title="Close (Esc)">×</button>
+    </div>
+    <div class="body" id="readerBody"></div>
+    <div class="foot" id="readerFoot"></div>
+  </div>
+</div>
+
+<script>
+// ---------- configuration ----------
+const REL = {
+  XREF: { color: '#1f6feb', out: 'Refers to', in: 'Referred to by' },   // every cross-reference is one kind
+};
+const GLOSSARY_COLOR = '#8250df';
+const PALETTE = ['#27ae60', '#1a7f37', '#cf222e', '#bf8700', '#16a34a', '#d4518a', '#57606a', '#6b9b00', '#b35900', '#059669', '#9a6700', '#116329'];
+const SPACING = 9;     // world units between neighbouring nodes in a cluster
+const NODE_R = 2.6;    // node radius in world units
+const MIN_NODE_PX = 1.2, HIT_PX = 7, DRAG_PX = 5;
+const HUB_R = 42, MIN_R = 2;   // world radius of the most connected node / floor for barely connected ones
+const PACKING = 0.42;          // share of a cluster's area covered by nodes (lower = more breathing room)
+
+// ---------- state ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const tip = document.getElementById('tip'), statusEl = document.getElementById('status');
+let nodes = [], links = [], byId = new Map(), adj = new Map(), clusters = [], blockColor = {}, groups = {}, moduleList = [];
+let grid = new Map(); const CELL = 16;
+let view = { x: 0, y: 0, k: 1 };      // screen = world * k + (x, y)
+let sel = null, hover = null, neighbours = new Set();
+const relOn = Object.fromEntries(Object.keys(REL).map(r => [r, true]));
+let showProvLines = true, dpr = 1, W = 0, H = 0, pending = false;
+let sizeByDegree = true, maxR = NODE_R, drawOrder = [], degNorm = null;
+let selBlock = null, selPair = null, pairData = null, showBlockLinks = true, hoverLine = null;
+
+// node radius from the number of distinct connected nodes (only relationship types that are ticked)
+function computeSizes() {
+  nodes.forEach(n => {
+    const s = new Set();
+    for (const e of adj.get(n.id)) if (relOn[e.rel]) s.add(e.node);
+    n.deg = s.size;
+  });
+  // proportional: circle AREA is proportional to the number of connections,
+  // so the most connected node gets HUB_R and one with a quarter of its connections gets half that radius
+  // the scale is fixed at load (every relationship type counted), so unticking types can only make
+  // nodes smaller, never bigger than the room the layout reserved for them (n.lr): no overlap
+  if (degNorm === null) degNorm = Math.max(1, ...nodes.map(n => n.deg));
+  nodes.forEach(n => {
+    n.r = sizeByDegree ? Math.max(MIN_R, HUB_R * Math.sqrt(n.deg / degNorm)) : NODE_R;
+    if (n.lr !== undefined) n.r = Math.min(n.r, n.lr);
+  });
+  maxR = Math.max(...nodes.map(n => n.r));
+  drawOrder = nodes.slice().sort((a, b) => a.r - b.r);   // big nodes drawn last (on top)
+}
+
+// ---------- data + layout ----------
+async function load() {
+  const res = await fetch('/api/full-graph');
+  const data = await res.json();
+  if (data.error) { statusEl.textContent = 'Error: ' + data.error; return; }
+  nodes = data.nodes; links = data.links;
+  links.forEach(l => { l.rel = 'XREF'; });
+  groups = data.groups || {}; moduleList = data.modules || [];
+  nodes.forEach(n => { byId.set(n.id, n); adj.set(n.id, []); });
+  links = links.filter(l => byId.has(l.source) && byId.has(l.target));
+  links.forEach(l => {
+    l.s = byId.get(l.source); l.t = byId.get(l.target);
+    adj.get(l.source).push({ rel: l.rel, dir: 'out', node: l.t });
+    adj.get(l.target).push({ rel: l.rel, dir: 'in', node: l.s });
+  });
+  computeSizes();   // sizes first: the layout makes room for each node's circle
+  layout();
+  buildGrid();
+  buildSidebar();
+  document.getElementById('labels').innerHTML =
+    nodes.map(n => `<option value="${esc(n.label || n.id)}">`).join('');
+  const nP = nodes.filter(n => n.kind === 'provision').length;
+  statusEl.textContent = `${nodes.length - nP} glossary terms · ${nP} provisions · ${links.length} cross-references`;
+  fit();
+  statusEl.dataset.base = statusEl.textContent;
+  if (layoutMode === 'connected') runRelax();
+}
+
+function layout() {
+  const groups = new Map();
+  nodes.forEach(n => { const b = n.block || 'unassigned'; if (!groups.has(b)) groups.set(b, []); groups.get(b).push(n); });
+  const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  // the layout is fixed once, using the sizes with every relationship type counted
+  nodes.forEach(n => { n.lr = n.r; });
+  clusters = [...groups].map(([block, arr]) => {
+    // most connected in the middle of the block, then outwards; ties alphabetical
+    arr.sort((a, b) => b.lr - a.lr || coll.compare(a.label || a.id, b.label || b.id));
+    const area = arr.reduce((s, n) => s + Math.PI * (n.lr + 1) ** 2, 0);
+    return { block, nodes: arr, R: Math.sqrt(area / (Math.PI * PACKING)) + 12 };
+  });
+  // colours: glossary fixed, provision blocks from the palette in alphabetical order
+  let i = 0;
+  clusters.map(c => c.block).sort().forEach(b => { blockColor[b] = b === 'glossary' ? GLOSSARY_COLOR : PALETTE[i++ % PALETTE.length]; });
+
+  // glossary (or the largest block) in the middle, other blocks on a ring around it
+  clusters.sort((a, b) => (b.block === 'glossary') - (a.block === 'glossary') || b.nodes.length - a.nodes.length);
+  // sunflower packing inside each cluster (around 0,0 first), where each node's distance from the
+  // centre grows with the area already used, so big nodes get proportionally more room
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  clusters.forEach(c => {
+    c.cx = 0; c.cy = 0;
+    let used = 0;
+    c.nodes.forEach((n, j) => {
+      const a = Math.PI * (n.lr + 1) ** 2;
+      const r = Math.sqrt((used + a / 2) / (Math.PI * PACKING));
+      used += a;
+      n.x = r * Math.cos(j * GA); n.y = r * Math.sin(j * GA);
+      n.color = blockColor[c.block];
+      n.cl = c;
+    });
+    resolveOverlaps(c.nodes);
+  });
+  fitAndPlaceClusters();
+  clusters.forEach(c => { c.sp = { cx: c.cx, cy: c.cy, R: c.R }; });
+  nodes.forEach(n => { n.sx = n.x; n.sy = n.y; });   // keep the spiral position for the toggle
+}
+
+// ---------- no-overlap rule ----------
+// Two nodes never get closer than the sum of their radii plus MIN_GAP (in layout units).
+// n.lr is the biggest radius a node can ever be drawn with (see computeSizes), so this holds for
+// every size setting. Pairs are pushed apart until a full check finds no overlap left.
+const MIN_GAP = 2;
+function overlapPass(list, fix) {
+  const CG = 8, g = new Map(), key = (gx, gy) => (gx + 32768) * 65536 + (gy + 32768);
+  list.forEach(n => {
+    const k = key(Math.floor(n.x / CG), Math.floor(n.y / CG));
+    const cell = g.get(k); if (cell) cell.push(n); else g.set(k, [n]);
+  });
+  let count = 0;
+  list.forEach((n, i) => { n._o = i; });
+  list.forEach((a, ai) => {
+    const range = 2 * a.lr + MIN_GAP;   // only compare with nodes no bigger than a, so this is enough
+    const x0 = Math.floor((a.x - range) / CG), x1 = Math.floor((a.x + range) / CG);
+    const y0 = Math.floor((a.y - range) / CG), y1 = Math.floor((a.y + range) / CG);
+    for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+      const cell = g.get(key(gx, gy)); if (!cell) continue;
+      for (const b of cell) {
+        if (b === a || b.lr > a.lr || (b.lr === a.lr && b._o < ai)) continue;   // each pair once
+        const need = a.lr + b.lr + MIN_GAP;
+        let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 >= need * need - 1e-6) continue;
+        count++;
+        if (!fix) continue;
+        if (d2 < 1e-9) { dx = Math.cos(ai) * 1e-3; dy = Math.sin(ai) * 1e-3; d2 = dx * dx + dy * dy; }
+        const d = Math.sqrt(d2), push = (need - d) / d * 1.01;
+        const wa = (b.lr * b.lr) / (a.lr * a.lr + b.lr * b.lr);   // the smaller node moves more
+        a.x += dx * push * wa; a.y += dy * push * wa;
+        b.x -= dx * push * (1 - wa); b.y -= dy * push * (1 - wa);
+      }
+    }
+  });
+  list.forEach(n => { delete n._o; });
+  return count;
+}
+// Push overlapping pairs apart. In a jammed area (e.g. hundreds of terms pulled towards "firm")
+// pushing only frees one layer per pass, so after a few passes the block is spread out by 3%
+// around its centre (distances grow, sizes don't) and pushing resumes, until nothing overlaps.
+function resolveOverlaps(list) {
+  if (!list.length) return 0;
+  const cx = list[0].cl.cx, cy = list[0].cl.cy;
+  for (let round = 0; round < 300; round++) {
+    for (let p = 0; p < 15; p++) if (!overlapPass(list, true)) return 0;
+    list.forEach(n => { n.x = cx + (n.x - cx) * 1.03; n.y = cy + (n.y - cy) * 1.03; });
+  }
+  return overlapPass(list, false);
+}
+function countOverlaps() {   // test hook: overlapping pairs across the whole graph, at the current positions
+  return overlapPass(nodes, false);
+}
+
+// shrink/grow each block's circle to fit its nodes, re-place the blocks, and move the nodes with them
+function fitAndPlaceClusters() {
+  clusters.forEach(c => {
+    c.R = Math.max(...c.nodes.map(n => Math.hypot(n.x - c.cx, n.y - c.cy) + n.lr)) + 12;
+    c.ox = c.cx; c.oy = c.cy;
+  });
+  placeClusters();
+  clusters.forEach(c => c.nodes.forEach(n => { n.x += c.cx - c.ox; n.y += c.cy - c.oy; }));
+}
+
+// ---------- connections between blocks ----------
+// bstat.pairs: "A|B" -> { a, b, count, rel: {type: count} } for links whose two ends are in different blocks
+let bstat = null;
+const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+const blockName = b => b === 'glossary' ? 'Glossary' : b.toUpperCase();
+function computeBlockStats() {
+  const pairs = new Map(), inside = {}, ext = {};
+  links.forEach(l => {
+    const A = l.s.cl.block, B = l.t.cl.block;
+    if (A === B) { inside[A] = (inside[A] || 0) + 1; return; }
+    const k = pairKey(A, B);
+    let p = pairs.get(k);
+    if (!p) pairs.set(k, p = { a: A < B ? A : B, b: A < B ? B : A, count: 0, rel: {} });
+    p.count++; p.rel[l.rel] = (p.rel[l.rel] || 0) + 1;
+    ext[A] = (ext[A] || 0) + 1; ext[B] = (ext[B] || 0) + 1;
+  });
+  bstat = { pairs, inside, ext, max: Math.max(1, ...[...pairs.values()].map(p => p.count)) };
+}
+// how strongly two blocks are tied, 0..1: their shared links relative to all outside links of both
+function affinity(a, b) {
+  const p = bstat.pairs.get(pairKey(a, b)); if (!p) return 0;
+  return p.count / Math.sqrt((bstat.ext[a] || 1) * (bstat.ext[b] || 1));
+}
+
+// Place the blocks so that blocks sharing many relationships sit close together and weakly tied
+// blocks further apart (start from a ring, then a small simulation on the block circles only).
+// Circles never overlap: a final pass pushes apart any pair closer than GAP.
+function placeClusters() {
+  if (!bstat) computeBlockStats();
+  const [centre, ...ring] = clusters;
+  centre.cx = 0; centre.cy = 0;
+  const GAP = 140;   // minimum empty space between two block circles
+  const maxR = Math.max(0, ...ring.map(c => c.R));
+  const arcNeeded = ring.reduce((s, c) => s + 2 * c.R + GAP, 0);
+  const ringR = Math.max(centre.R + GAP + maxR, arcNeeded / (2 * Math.PI));
+  let a = -Math.PI / 2;
+  ring.forEach(c => {
+    const span = (2 * c.R + GAP) / ringR;
+    a += span / 2;
+    c.cx = ringR * Math.cos(a); c.cy = ringR * Math.sin(a);
+    a += span / 2;
+  });
+  const cs = clusters, m = cs.length;
+  if (m < 3) return;
+  const A = cs.map(x => cs.map(y => x === y ? 0 : affinity(x.block, y.block)));
+  const aMax = Math.max(1e-9, ...A.flat());
+  const Rs = ring.map(c => c.R).sort((p, q) => p - q);
+  const S = 2.5 * (Rs[Rs.length >> 1] || 100);   // extra distance for blocks with no tie at all
+  const ITER = 600;
+  for (let it = 0; it < ITER; it++) {
+    const step = 0.25 * (1 - it / ITER) + 0.01;
+    for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+      const p = cs[i], q = cs[j];
+      let dx = q.cx - p.cx, dy = q.cy - p.cy, d = Math.hypot(dx, dy);
+      if (d < 1e-6) { dx = Math.cos(i + j); dy = Math.sin(i + j); d = 1; }
+      const w = A[i][j] / aMax;
+      const target = p.R + q.R + GAP + (1 - Math.sqrt(w)) * S;
+      const move = (d - target) * step * (0.2 + w);       // strongly tied pairs count more
+      const mp = q.R * q.R / (p.R * p.R + q.R * q.R);     // the smaller block moves more
+      p.cx += dx / d * move * mp; p.cy += dy / d * move * mp;
+      q.cx -= dx / d * move * (1 - mp); q.cy -= dy / d * move * (1 - mp);
+    }
+  }
+  for (let pass = 0; pass < 500; pass++) {   // no two block circles overlap
+    let moved = false;
+    for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+      const p = cs[i], q = cs[j];
+      let dx = q.cx - p.cx, dy = q.cy - p.cy, d = Math.hypot(dx, dy) || 1e-6;
+      const need = p.R + q.R + GAP;
+      if (d >= need) continue;
+      moved = true;
+      const push = (need - d) * 1.01, mp = q.R * q.R / (p.R * p.R + q.R * q.R);
+      p.cx -= dx / d * push * mp; p.cy -= dy / d * push * mp;
+      q.cx += dx / d * push * (1 - mp); q.cy += dy / d * push * (1 - mp);
+    }
+    if (!moved) break;
+  }
+  const ox = centre.cx, oy = centre.cy;
+  cs.forEach(c => { c.cx -= ox; c.cy -= oy; });
+}
+
+// details for a pair of blocks: links between them, the nodes on each side that carry them,
+// and (for two provision blocks) the glossary terms both of them use
+const pairCache = new Map();
+function pairInfo(A, B) {
+  const k = A + '>' + B;
+  if (pairCache.has(k)) return pairCache.get(k);
+  const rel = {}, inA = new Map(), inB = new Map(), list = [];
+  links.forEach(l => {
+    const x = l.s.cl.block, y = l.t.cl.block;
+    if (!((x === A && y === B) || (x === B && y === A))) return;
+    rel[l.rel] = (rel[l.rel] || 0) + 1; list.push(l);
+    const na = x === A ? l.s : l.t, nb = x === A ? l.t : l.s;
+    inA.set(na, (inA.get(na) || 0) + 1); inB.set(nb, (inB.get(nb) || 0) + 1);
+  });
+  let shared = [];
+  if (A !== 'glossary' && B !== 'glossary') {
+    const ca = new Map(), cb = new Map();
+    links.forEach(l => {
+      let term, other;
+      if (l.s.cl.block === 'glossary' && l.t.cl.block !== 'glossary') { term = l.s; other = l.t; }
+      else if (l.t.cl.block === 'glossary' && l.s.cl.block !== 'glossary') { term = l.t; other = l.s; }
+      else return;
+      if (other.cl.block === A) ca.set(term, (ca.get(term) || 0) + 1);
+      else if (other.cl.block === B) cb.set(term, (cb.get(term) || 0) + 1);
+    });
+    shared = [...ca].filter(([t]) => cb.has(t)).map(([t, x]) => ({ n: t, a: x, b: cb.get(t) }))
+      .sort((p, q) => Math.min(q.a, q.b) - Math.min(p.a, p.b) || (q.a + q.b) - (p.a + p.b));
+  }
+  const sortDesc = mp => [...mp].sort((p, q) => q[1] - p[1]);
+  const info = { A, B, rel, list, count: list.length, inA: sortDesc(inA), inB: sortDesc(inB), shared,
+                 lit: new Set([...inA.keys(), ...inB.keys(), ...shared.map(s => s.n)]) };
+  pairCache.set(k, info);
+  return info;
+}
+
+// ---------- "connected nodes together" layout ----------
+// A force simulation run once, inside each block's circle: linked nodes pull towards each other and
+// circles push apart. Afterwards each block's circle is shrunk to fit and the blocks are re-placed.
+let layoutMode = 'connected', relaxState = null, relaxed = false;
+
+function prepareRelax() {
+  const N = nodes.length;
+  nodes.forEach((n, i) => { n.i = i; n.vx = 0; n.vy = 0; });
+  const pairs = new Map(), cnt = new Float64Array(N);
+  links.forEach(l => {
+    const a = l.s, b = l.t;
+    if (a === b || a.cl !== b.cl) return;
+    const key = a.i < b.i ? a.i * N + b.i : b.i * N + a.i;
+    if (!pairs.has(key)) { pairs.set(key, [a, b]); cnt[a.i]++; cnt[b.i]++; }
+  });
+  const springs = [...pairs.values()].map(([a, b]) => ({
+    a, b, str: 1 / Math.min(cnt[a.i], cnt[b.i]), bias: cnt[a.i] / (cnt[a.i] + cnt[b.i]), d: a.lr + b.lr + 8,
+  }));
+  // nodes with no link inside their block are pulled in harder, so they sit around the edge
+  // of the block instead of floating far out
+  nodes.forEach(n => { n.grav = cnt[n.i] ? 0.004 : 0.03; });
+  return { springs, alpha: 1, tick: 0 };
+}
+
+function relaxTick(st) {
+  const alpha = st.alpha;
+  for (const s of st.springs) {
+    const a = s.a, b = s.b;
+    let x = b.x + b.vx - a.x - a.vx, y = b.y + b.vy - a.y - a.vy;
+    let l = Math.hypot(x, y) || 1e-3;
+    l = (l - s.d) / l * alpha * s.str; x *= l; y *= l;
+    b.vx -= x * s.bias; b.vy -= y * s.bias;
+    a.vx += x * (1 - s.bias); a.vy += y * (1 - s.bias);
+  }
+  nodes.forEach(n => {
+    const c = n.cl;
+    n.vx += (c.cx - n.x) * n.grav * alpha; n.vy += (c.cy - n.y) * n.grav * alpha;   // gentle gravity
+  });
+  // collisions: each node resolves only against nodes no bigger than itself, so it searches 2r around it
+  const CG = 8, g = new Map(), key = (gx, gy) => (gx + 32768) * 65536 + (gy + 32768);
+  nodes.forEach(n => {
+    n.px = n.x + n.vx; n.py = n.y + n.vy;
+    const k = key(Math.floor(n.px / CG), Math.floor(n.py / CG));
+    const cell = g.get(k); if (cell) cell.push(n); else g.set(k, [n]);
+  });
+  nodes.forEach(a => {
+    const ra = a.lr + 1, range = 2 * ra + 2;
+    const x0 = Math.floor((a.px - range) / CG), x1 = Math.floor((a.px + range) / CG);
+    const y0 = Math.floor((a.py - range) / CG), y1 = Math.floor((a.py + range) / CG);
+    for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+      const cell = g.get(key(gx, gy)); if (!cell) continue;
+      for (const b of cell) {
+        if (b === a || b.lr > a.lr || (b.lr === a.lr && b.i < a.i)) continue;
+        const rs = ra + b.lr + 3;   // keep a gap so neighbours stay easy to click apart
+        let x = a.px - b.px, y = a.py - b.py, d2 = x * x + y * y;
+        if (d2 >= rs * rs) continue;
+        if (d2 === 0) { x = ((a.i * 7919) % 13 - 6) * 1e-3 || 1e-3; y = ((b.i * 104729) % 11 - 5) * 1e-3; d2 = x * x + y * y; }
+        const l = Math.sqrt(d2), push = (rs - l) / l * 0.7;
+        const wa = (b.lr * b.lr) / (a.lr * a.lr + b.lr * b.lr);
+        a.vx += x * push * wa; a.vy += y * push * wa;
+        b.vx -= x * push * (1 - wa); b.vy -= y * push * (1 - wa);
+      }
+    }
+  });
+  nodes.forEach(n => {
+    n.vx *= 0.6; n.vy *= 0.6; n.x += n.vx; n.y += n.vy;
+    const c = n.cl, dx = n.x - c.cx, dy = n.y - c.cy, d = Math.hypot(dx, dy), lim = c.R - n.lr - 3;
+    if (d > lim && d > 0) { n.x = c.cx + dx / d * lim; n.y = c.cy + dy / d * lim; }   // stay in the block circle
+  });
+  st.alpha *= 0.977; st.tick++;   // ~300 ticks down to alpha 0.001
+  return st.alpha > 0.001;
+}
+
+function runRelax() {
+  relaxState = prepareRelax();
+  statusEl.dataset.base = statusEl.dataset.base || statusEl.textContent;
+  const step = () => {
+    const t0 = performance.now();
+    let more = true;
+    while (more && performance.now() - t0 < 14) more = relaxTick(relaxState);
+    buildGrid(); requestDraw();
+    if (more && layoutMode === 'connected') {
+      statusEl.textContent = `Arranging connected nodes… ${Math.round(relaxState.tick / 3)}%`;
+      requestAnimationFrame(step);
+    } else {
+      relaxed = !more;
+      if (relaxed) {
+        // enforce the no-overlap rule, then fit each block's circle to its nodes and re-place the blocks
+        clusters.forEach(c => resolveOverlaps(c.nodes));
+        fitAndPlaceClusters();
+        clusters.forEach(c => { c.fc = { cx: c.cx, cy: c.cy, R: c.R }; });
+        nodes.forEach(n => { n.fx = n.x; n.fy = n.y; });
+        buildGrid(); fit();
+      }
+      statusEl.textContent = statusEl.dataset.base;
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+function setLayout(mode) {
+  layoutMode = mode;
+  const useF = mode === 'connected' && relaxed;
+  clusters.forEach(c => Object.assign(c, useF ? c.fc : c.sp));
+  nodes.forEach(n => { n.x = useF ? n.fx : n.sx; n.y = useF ? n.fy : n.sy; });
+  if (mode === 'connected' && !relaxed) { runRelax(); return; }
+  buildGrid(); fit();
+}
+
+function buildGrid() {
+  grid.clear();
+  nodes.forEach(n => {
+    const key = Math.floor(n.x / CELL) + ',' + Math.floor(n.y / CELL);
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(n);
+  });
+}
+
+// node under a screen point: inside its drawn circle (or within HIT_PX of its centre for tiny nodes);
+// when circles overlap, the one whose centre is relatively closest wins
+function nodeAt(sx, sy) {
+  const wx = (sx - view.x) / view.k, wy = (sy - view.y) / view.k;
+  const hit = HIT_PX / view.k;
+  const tol = Math.max(rOf({ r: maxR }) + 1 / view.k, hit);
+  const x0 = Math.floor((wx - tol) / CELL), x1 = Math.floor((wx + tol) / CELL);
+  const y0 = Math.floor((wy - tol) / CELL), y1 = Math.floor((wy + tol) / CELL);
+  let best = null, bestScore = 1;
+  for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) {
+    const cell = grid.get(gx + ',' + gy); if (!cell) continue;
+    for (const n of cell) {
+      const score = Math.hypot(n.x - wx, n.y - wy) / Math.max(rOf(n) + 1 / view.k, hit);
+      if (score <= bestScore) { bestScore = score; best = n; }
+    }
+  }
+  return best;
+}
+// drawn radius: at least MIN_NODE_PX on screen so tiny nodes stay visible, but never more than
+// lr + MIN_GAP/2, so two neighbours can't be drawn overlapping even when zoomed far out
+const rOf = n => Math.min(Math.max(n.r, MIN_NODE_PX / view.k), Math.max(n.r, (n.lr ?? n.r) + MIN_GAP / 2));
+
+// block-to-block lines to draw: centre to centre (drawn under the nodes); x0..x1 is the part
+// between the two circle edges, used for hovering and for the count label
+function blockLines() {
+  if (!bstat || (!showBlockLinks && !selBlock)) return [];
+  const byBlock = Object.fromEntries(clusters.map(c => [c.block, c]));
+  const out = [];
+  for (const p of bstat.pairs.values()) {
+    if (!showBlockLinks && p.a !== selBlock && p.b !== selBlock) continue;
+    const ca = byBlock[p.a], cb = byBlock[p.b]; if (!ca || !cb) continue;
+    const dx = cb.cx - ca.cx, dy = cb.cy - ca.cy, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+    out.push({ p, ca, cb, w: 1.5 + 18 * Math.sqrt(p.count / bstat.max),
+      x0: ca.cx + ux * ca.R, y0: ca.cy + uy * ca.R, x1: cb.cx - ux * cb.R, y1: cb.cy - uy * cb.R });
+  }
+  return out.sort((a, b) => a.p.count - b.p.count);   // thick lines on top
+}
+// the block line under a screen point (only the stretch between the two circles)
+function blockLineAt(sx, sy) {
+  let best = null, bestD = Infinity;
+  for (const ln of blockLines()) {
+    const ax = ln.x0 * view.k + view.x, ay = ln.y0 * view.k + view.y;
+    const bx = ln.x1 * view.k + view.x, by = ln.y1 * view.k + view.y;
+    const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy; if (L2 < 1) continue;
+    const t = ((sx - ax) * vx + (sy - ay) * vy) / L2; if (t < 0 || t > 1) continue;
+    const d = Math.hypot(ax + t * vx - sx, ay + t * vy - sy);
+    if (d <= ln.w / 2 + 4 && d < bestD) { bestD = d; best = ln.p; }
+  }
+  return best;
+}
+function clusterAt(sx, sy) {
+  const wx = (sx - view.x) / view.k, wy = (sy - view.y) / view.k;
+  return clusters.find(c => Math.hypot(wx - c.cx, wy - c.cy) <= c.R) || null;
+}
+
+// select a block (and optionally a second block to look at the pair)
+function selectBlock(A, B = null, zoom = false) {
+  sel = null; neighbours = new Set();
+  selBlock = A; selPair = B && B !== A ? B : null;
+  pairData = selPair ? pairInfo(selBlock, selPair) : null;
+  renderDetails();
+  if (zoom) {
+    const cs = clusters.filter(c => c.block === selBlock || c.block === selPair);
+    fitBox(Math.min(...cs.map(c => c.cx - c.R)), Math.min(...cs.map(c => c.cy - c.R)) - 20,
+           Math.max(...cs.map(c => c.cx + c.R)), Math.max(...cs.map(c => c.cy + c.R)));
+  } else requestDraw();
+}
+function clearBlock() { selBlock = selPair = pairData = null; }
+
+function renderBlockDetails(el) {
+  const c = clusters.find(c => c.block === selBlock);
+  const dot = b => `<span class="dot" style="background:${blockColor[b]}"></span>`;
+  if (!selPair) {
+    const rows = [...bstat.pairs.values()].filter(p => p.a === selBlock || p.b === selBlock)
+      .map(p => ({ b: p.a === selBlock ? p.b : p.a, count: p.count })).sort((x, y) => y.count - x.count);
+    const top = Math.max(1, ...rows.map(r => r.count));
+    el.innerHTML = `<div class="title">${dot(selBlock)} ${esc(blockName(selBlock))} sourcebook</div>
+      <div class="muted" style="font-size:12px;margin-top:4px">${c.nodes.length.toLocaleString()} nodes ·
+        ${(bstat.inside[selBlock] || 0).toLocaleString()} cross-references inside ·
+        ${(bstat.ext[selBlock] || 0).toLocaleString()} with other sourcebooks</div>
+      <div class="grp"><h4>Connected sourcebooks</h4>
+      <p class="muted" style="font-size:11px;margin-bottom:4px">Click one to see what cross-references the two sourcebooks share.</p>
+      ${rows.map(r => `<button class="brow" data-pair="${esc(r.b)}">${dot(r.b)}<span class="nm">${esc(blockName(r.b))}</span>
+        <span class="bar"><i style="width:${(100 * r.count / top).toFixed(1)}%;background:${blockColor[r.b]}"></i></span>
+        <span class="num">${r.count.toLocaleString()}</span></button>`).join('') || '<p class="muted">No cross-references to other sourcebooks.</p>'}
+      </div>`;
+    return;
+  }
+  const d = pairData, nA = blockName(d.A), nB = blockName(d.B);
+  const list = (arr, max, fmt) => arr.slice(0, max).map(fmt).join('') +
+    (arr.length > max ? `<div class="muted" style="font-size:11px">+${arr.length - max} more</div>` : '');
+  const nodeBtn = (n, extra) => `<button class="item" data-id="${esc(n.id)}" style="border-left-color:${n.color}">${esc(n.label || n.id)} <span class="muted">${extra}</span></button>`;
+  let html = `<button class="item" data-back="1" style="border-left-color:${blockColor[d.A]}">← back to ${esc(nA)}</button>
+    <div class="title" style="margin-top:6px">${dot(d.A)} ${esc(nA)} ↔ ${dot(d.B)} ${esc(nB)}</div>
+    <div class="muted" style="font-size:12px;margin-top:4px">${d.count.toLocaleString()} cross-references between them.
+      The nodes that carry them are highlighted; the rest are faded.</div>
+    <div class="grp"><h4>${esc(nA)} nodes linked to ${esc(nB)} (${d.inA.length})</h4>
+      ${list(d.inA, 25, ([n, k]) => nodeBtn(n, '· ' + k))}</div>
+    <div class="grp"><h4>${esc(nB)} nodes linked to ${esc(nA)} (${d.inB.length})</h4>
+      ${list(d.inB, 25, ([n, k]) => nodeBtn(n, '· ' + k))}</div>`;
+  if (d.A !== 'glossary' && d.B !== 'glossary') {
+    html += `<div class="grp"><h4>${dot('glossary')} Glossary terms used by both (${d.shared.length})</h4>
+      <p class="muted" style="font-size:11px;margin-bottom:4px">Numbers = links from ${esc(nA)} / from ${esc(nB)}.</p>
+      ${list(d.shared, 40, s => nodeBtn(s.n, `· ${s.a} / ${s.b}`)) || '<p class="muted">None.</p>'}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// block-to-block table in the pop-up: darker cell = more relationships between the two blocks
+function openMatrix() {
+  reader.classList.add('open');
+  const bs = clusters.map(c => c.block);
+  const mx = Math.log1p(bstat.max);
+  document.getElementById('readerCrumbs').textContent = 'All sourcebooks';
+  document.getElementById('readerTitle').textContent = 'Cross-references between sourcebooks';
+  document.getElementById('readerMeta').innerHTML = '<span>Darker cell = more cross-references. The diagonal (grey) counts cross-references inside a sourcebook.</span>';
+  const head = bs.map(b => `<th style="color:${blockColor[b]}">${esc(blockName(b))}</th>`).join('');
+  const rows = bs.map(a => `<tr><th style="color:${blockColor[a]};text-align:right">${esc(blockName(a))}</th>` + bs.map(b => {
+    if (a === b) return `<td class="mx diag">${(bstat.inside[a] || 0).toLocaleString()}</td>`;
+    const p = bstat.pairs.get(pairKey(a, b)), n = p ? p.count : 0;
+    const t = n ? Math.log1p(n) / mx : 0;
+    return `<td class="mx" data-a="${esc(a)}" data-b="${esc(b)}" title="${esc(blockName(a))} ↔ ${esc(blockName(b))}: ${n.toLocaleString()}"
+      style="background:rgba(39,174,96,${(0.06 + 0.9 * t).toFixed(2)});color:${t > 0.55 ? '#fff' : '#1f2328'}">${n ? n.toLocaleString() : '·'}</td>`;
+  }).join('') + '</tr>').join('');
+  document.getElementById('readerBody').innerHTML = `<table class="matrix"><tr><th></th>${head}</tr>${rows}</table>`;
+  document.getElementById('readerFoot').innerHTML = '<span class="muted">Click a cell to explore that pair of sourcebooks on the graph.</span>';
+}
+
+// ---------- drawing ----------
+function requestDraw() { if (!pending) { pending = true; requestAnimationFrame(draw); } }
+
+function draw() {
+  pending = false;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
+  const px = 1 / view.k;
+
+  // cluster backgrounds
+  clusters.forEach(c => {
+    ctx.beginPath(); ctx.arc(c.cx, c.cy, c.R, 0, 2 * Math.PI);
+    ctx.fillStyle = c.color = blockColor[c.block];
+    const on = c.block === selBlock || c.block === selPair;
+    ctx.globalAlpha = on ? 0.1 : 0.05; ctx.fill();
+    ctx.globalAlpha = on ? 0.9 : 0.35; ctx.lineWidth = (on ? 3 : 1) * px; ctx.strokeStyle = c.color; ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+
+  // connections between blocks: one line per pair of blocks, thicker = more relationships
+  const bl = blockLines();
+  bl.forEach(ln => {
+    ctx.beginPath(); ctx.moveTo(ln.ca.cx, ln.ca.cy); ctx.lineTo(ln.cb.cx, ln.cb.cy);
+    ctx.lineWidth = ln.w * px; ctx.lineCap = 'round';
+    const focus = selBlock && (ln.p.a === selBlock || ln.p.b === selBlock);
+    const other = ln.p.a === selBlock ? ln.cb : ln.ca;
+    ctx.strokeStyle = '#8c959f';
+    ctx.globalAlpha = hoverLine === ln.p || (selPair && pairKey(selBlock, selPair) === pairKey(ln.p.a, ln.p.b)) ? 0.9 : focus ? 0.75 : 0.1;   // faint until a block or line is clicked
+    ctx.stroke();
+  });
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+
+  // the actual relationships between the two blocks of the selected pair
+  if (pairData) {
+    ctx.lineWidth = 0.7 * px; ctx.globalAlpha = 0.18;
+    for (const rel in REL) {
+      if (!relOn[rel]) continue;
+      ctx.beginPath();
+      for (const l of pairData.list) if (l.rel === rel) { ctx.moveTo(l.s.x, l.s.y); ctx.lineTo(l.t.x, l.t.y); }
+      ctx.strokeStyle = REL[rel].color; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // all links, faint, batched per relationship type
+  if (showProvLines) {
+    ctx.lineWidth = 0.6 * px;
+    ctx.globalAlpha = sel ? 0.04 : 0.12;
+    for (const rel in REL) {
+      if (!relOn[rel]) continue;
+      ctx.beginPath();
+      for (const l of links) if (l.rel === rel) { ctx.moveTo(l.s.x, l.s.y); ctx.lineTo(l.t.x, l.t.y); }
+      ctx.strokeStyle = REL[rel].color; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // links of the selected node
+  if (sel) {
+    ctx.lineWidth = 1.4 * px; ctx.globalAlpha = 0.85;
+    for (const e of adj.get(sel.id)) {
+      if (!relOn[e.rel]) continue;
+      ctx.beginPath(); ctx.moveTo(sel.x, sel.y); ctx.lineTo(e.node.x, e.node.y);
+      ctx.strokeStyle = REL[e.rel].color; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // nodes (only those on screen), batched per colour
+  const pad = rOf({ r: maxR });
+  const wx0 = -view.x / view.k - pad, wy0 = -view.y / view.k - pad;
+  const wx1 = (W - view.x) / view.k + pad, wy1 = (H - view.y) / view.k + pad;
+  // small nodes are batched per colour (fast); larger ones are drawn one by one, smallest first,
+  // with a white outline so overlapping big nodes stay distinguishable
+  const BIG = NODE_R * 1.3;
+  const batches = new Map(), big = [];
+  for (const n of drawOrder) {
+    if (n.x < wx0 || n.x > wx1 || n.y < wy0 || n.y > wy1) continue;
+    const dim = (sel && n !== sel && !neighbours.has(n)) || (pairData && !pairData.lit.has(n));
+    if (n.r > BIG && !dim) { big.push(n); continue; }
+    const key = n.color + (dim ? '|d' : '');
+    if (!batches.has(key)) batches.set(key, []);
+    batches.get(key).push(n);
+  }
+  for (const [key, arr] of batches) {
+    const [color, dim] = key.split('|');
+    ctx.globalAlpha = dim ? 0.18 : 1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const n of arr) { const r = rOf(n); ctx.moveTo(n.x + r, n.y); ctx.arc(n.x, n.y, r, 0, 2 * Math.PI); }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 0.8 * px; ctx.strokeStyle = '#fff';
+  for (const n of big) {
+    ctx.beginPath(); ctx.arc(n.x, n.y, rOf(n), 0, 2 * Math.PI);
+    ctx.fillStyle = n.color; ctx.fill(); ctx.stroke();
+  }
+
+  // highlight hovered / selected
+  for (const [n, col, w] of [[hover, '#1f2328', 1.5], [sel, '#ff0000', 2.5]]) {
+    if (!n) continue;
+    ctx.beginPath(); ctx.arc(n.x, n.y, rOf(n) + 2 * px, 0, 2 * Math.PI);
+    ctx.lineWidth = w * px; ctx.strokeStyle = col; ctx.stroke();
+  }
+
+  // labels in screen space
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  clusters.forEach(c => {
+    const sx = c.cx * view.k + view.x, sy = (c.cy - c.R) * view.k + view.y - 4;
+    ctx.font = '600 13px system-ui, sans-serif';
+    const text = `${c.block === 'glossary' ? 'Glossary' : c.block.toUpperCase()} (${c.nodes.length})`;
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(text, sx, sy);
+    ctx.fillStyle = blockColor[c.block]; ctx.fillText(text, sx, sy);
+  });
+  // relationship counts on the block lines of the selected block (or the hovered line)
+  ctx.font = '600 12px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  bl.forEach(ln => {
+    if (!(selBlock && (ln.p.a === selBlock || ln.p.b === selBlock)) && hoverLine !== ln.p) return;
+    const mx = (ln.x0 + ln.x1) / 2 * view.k + view.x, my = (ln.y0 + ln.y1) / 2 * view.k + view.y;
+    const text = ln.p.count.toLocaleString();
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(text, mx, my);
+    ctx.fillStyle = '#1f2328'; ctx.fillText(text, mx, my);
+  });
+  ctx.textBaseline = 'bottom';
+  // node labels: the selected node + its neighbours; with nothing selected, every visible node once zoomed far in
+  ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const labelled = sel ? [sel, ...[...neighbours].slice(0, 300)]
+                 : view.k >= 6 ? nodes.filter(n => n.x > wx0 && n.x < wx1 && n.y > wy0 && n.y < wy1) : [];
+  if (labelled.length <= 1500) labelled.forEach(n => {
+    const sx = n.x * view.k + view.x + rOf(n) * view.k + 3, sy = n.y * view.k + view.y;
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(n.label, sx, sy);
+    ctx.fillStyle = '#1f2328'; ctx.fillText(n.label, sx, sy);
+  });
+
+  document.getElementById('zoom').textContent = `Zoom ${view.k.toFixed(2)}×`;
+}
+
+// ---------- view helpers ----------
+function resize() {
+  const rect = cv.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1; W = rect.width; H = rect.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  requestDraw();
+}
+function fitBox(x0, y0, x1, y1) {
+  const k = Math.min(W / (x1 - x0), H / (y1 - y0)) * 0.92;
+  view.k = k; view.x = W / 2 - k * (x0 + x1) / 2; view.y = H / 2 - k * (y0 + y1) / 2;
+  requestDraw();
+}
+function fit() {
+  if (!clusters.length) return;
+  fitBox(Math.min(...clusters.map(c => c.cx - c.R)), Math.min(...clusters.map(c => c.cy - c.R)) - 20,
+         Math.max(...clusters.map(c => c.cx + c.R)), Math.max(...clusters.map(c => c.cy + c.R)));
+}
+function zoomAt(sx, sy, factor) {
+  const k = Math.min(60, Math.max(0.02, view.k * factor));
+  view.x = sx - (sx - view.x) * k / view.k; view.y = sy - (sy - view.y) * k / view.k; view.k = k;
+  requestDraw();
+}
+function flyTo(n, k) {
+  const target = Math.max(view.k, k || 3);
+  const from = { ...view }, to = { k: target, x: W / 2 - n.x * target, y: H / 2 - n.y * target };
+  const t0 = performance.now();
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / 350), e = p * (2 - p);
+    view.k = from.k + (to.k - from.k) * e; view.x = from.x + (to.x - from.x) * e; view.y = from.y + (to.y - from.y) * e;
+    draw();
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+// ---------- selection + side panel ----------
+function select(n, center) {
+  sel = n || null;
+  if (sel) clearBlock();
+  neighbours = new Set(sel ? adj.get(sel.id).filter(e => relOn[e.rel]).map(e => e.node) : []);
+  renderDetails();
+  if (sel && center) flyTo(sel); else requestDraw();
+}
+
+function renderDetails() {
+  const el = document.getElementById('details');
+  if (!sel && selBlock) { renderBlockDetails(el); el.scrollTop = 0; return; }
+  if (!sel) { el.innerHTML = '<p class="muted">Click a node to see its details and cross-references, or click the empty space inside a sourcebook (or a line between two sourcebooks) to see how sourcebooks connect.</p>'; return; }
+  const groups = new Map();
+  for (const e of adj.get(sel.id)) {
+    const key = e.rel + '|' + e.dir;
+    if (!groups.has(key)) groups.set(key, new Map());
+    groups.get(key).set(e.node.id, e.node);
+  }
+  let html = `<div class="title">${esc(sel.label || sel.id)}</div>
+    <span class="tag" style="background:${sel.kind === 'term' ? GLOSSARY_COLOR : '#57606a'}">${sel.kind === 'term' ? 'Glossary term' : 'Provision'}</span>
+    <span class="tag" style="background:${blockColor[sel.block]}">${esc(sel.block === 'glossary' ? 'Glossary' : sel.block.toUpperCase())}</span>
+    <div class="muted" style="font-size:11px;margin-top:4px">${esc(sel.id)} · connected to ${sel.deg} node${sel.deg === 1 ? '' : 's'}</div>
+    <button class="readbtn" id="readBtn">Read full ${sel.kind === 'term' ? 'definition' : 'text'}</button>`;
+  if (!groups.size) html += '<p class="muted" style="margin-top:12px">No relationships.</p>';
+  for (const rel in REL) for (const dir of ['out', 'in']) {
+    const g = groups.get(rel + '|' + dir); if (!g) continue;
+    const items = [...g.values()];
+    html += `<div class="grp" style="${relOn[rel] ? '' : 'opacity:.45'}"><h4><span class="ln" style="background:${REL[rel].color}"></span>${REL[rel][dir]} (${items.length})</h4>`;
+    items.slice(0, 300).forEach(n => {
+      html += `<button class="item" data-id="${esc(n.id)}" style="border-left-color:${n.color}">${esc(n.label || n.id)}</button>`;
+    });
+    if (items.length > 300) html += `<div class="muted" style="font-size:11px">+${items.length - 300} more</div>`;
+    html += '</div>';
+  }
+  el.innerHTML = html;
+  el.scrollTop = 0;
+}
+
+function buildSidebar() {
+  // legend: each top-level module (real name) is a collapsible list of its sourcebooks
+  const blocks = document.getElementById('blocks');
+  const labelOf = b => groups[b]?.label || b;
+  const sorted = [...clusters].sort((a, b) => labelOf(a.block).localeCompare(labelOf(b.block)));
+  const byModule = new Map(moduleList.map(m => [m.id, []]));
+  const other = [];
+  sorted.forEach(c => { const m = groups[c.block]?.module; (byModule.has(m) ? byModule.get(m) : other).push(c); });
+  const row = c => `<button class="legend-item sub" data-block="${esc(c.block)}"><span class="dot" style="background:${blockColor[c.block]}"></span>
+     <span>${esc(labelOf(c.block))} <span class="muted">${c.nodes.length.toLocaleString()}</span></span></button>`;
+  const module = (name, arr) => {
+    const total = arr.reduce((t, c) => t + c.nodes.length, 0);
+    return `<details class="mod"><summary>${esc(name)} <span class="muted">${total.toLocaleString()}</span></summary>${arr.map(row).join('')}</details>`;
+  };
+  blocks.innerHTML = moduleList.filter(m => byModule.get(m.id).length)
+      .map(m => module(m.label, byModule.get(m.id))).join('') + (other.length ? module('Other', other) : '');
+  blocks.onclick = e => {
+    const b = e.target.closest('[data-block]'); if (!b) return;
+    selectBlock(b.dataset.block, null, true);
+  };
+}
+
+// ---------- events ----------
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  down = { x: e.offsetX, y: e.offsetY, vx: view.x, vy: view.y, moved: false };
+});
+cv.addEventListener('pointermove', e => {
+  if (down) {
+    const dx = e.offsetX - down.x, dy = e.offsetY - down.y;
+    if (!down.moved && Math.hypot(dx, dy) > DRAG_PX) { down.moved = true; cv.classList.add('panning'); tip.style.display = 'none'; }
+    if (down.moved) { view.x = down.vx + dx; view.y = down.vy + dy; requestDraw(); }
+    return;
+  }
+  const n = nodeAt(e.offsetX, e.offsetY);
+  const ln = n ? null : blockLineAt(e.offsetX, e.offsetY);
+  const cb = n || ln ? null : clusterAt(e.offsetX, e.offsetY);   // empty space inside a block is clickable too
+  if (n !== hover || ln !== hoverLine) { hover = n; hoverLine = ln; requestDraw(); }
+  cv.classList.toggle('hover', !!(n || ln || cb));
+  if (n || ln || cb) {
+    tip.textContent = n ? (n.label || n.id)
+      : ln ? `${blockName(ln.a)} ↔ ${blockName(ln.b)}: ${ln.count.toLocaleString()} cross-references`
+      : `${blockName(cb.block)} sourcebook (click to explore)`;
+    tip.style.display = 'block';
+    tip.style.left = (e.offsetX + 12) + 'px'; tip.style.top = (e.offsetY + 12) + 'px';
+  } else tip.style.display = 'none';
+});
+cv.addEventListener('pointerup', e => {
+  if (down && !down.moved) {   // where the button was pressed = where the user aimed
+    const n = nodeAt(down.x, down.y);
+    if (n) select(n);
+    else {
+      const ln = blockLineAt(down.x, down.y), c = ln ? null : clusterAt(down.x, down.y);
+      if (ln) selectBlock(ln.a, ln.b);
+      else if (c) selectBlock(c.block);
+      else { clearBlock(); select(null); }
+    }
+  }
+  down = null; cv.classList.remove('panning');
+});
+cv.addEventListener('pointercancel', () => { down = null; cv.classList.remove('panning'); });
+cv.addEventListener('pointerleave', () => { if (!down) { hover = null; tip.style.display = 'none'; requestDraw(); } });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+
+document.getElementById('details').addEventListener('click', e => {
+  if (e.target.closest('#readBtn')) { openReader(sel.id); return; }
+  if (e.target.closest('[data-back]')) { selectBlock(selBlock); return; }
+  const pr = e.target.closest('[data-pair]'); if (pr) { selectBlock(selBlock, pr.dataset.pair, true); return; }
+  const b = e.target.closest('[data-id]'); if (b) select(byId.get(b.dataset.id), true);
+});
+cv.addEventListener('dblclick', e => { const n = nodeAt(e.offsetX, e.offsetY); if (n) { select(n); openReader(n.id); } });
+
+// ---------- reader pop-up (full provision text / glossary definition) ----------
+const reader = document.getElementById('reader');
+async function api(path) {
+  const r = await fetch(path); const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function safeHtml(html) {  // content comes from the FCA API: drop scripts and inline handlers
+  const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(el => [...el.attributes].forEach(a => {
+    if (a.name.startsWith('on') || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+  }));
+  return doc.body.innerHTML;
+}
+async function openReader(id) {
+  reader.classList.add('open');
+  document.getElementById('readerTitle').textContent = byId.get(id)?.label || id;
+  document.getElementById('readerCrumbs').textContent = '';
+  document.getElementById('readerMeta').innerHTML = '';
+  document.getElementById('readerFoot').innerHTML = '';
+  const body = document.getElementById('readerBody');
+  body.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    const d = await api('/api/node?id=' + encodeURIComponent(id));
+    document.getElementById('readerTitle').textContent = d.title || id;
+    document.getElementById('readerCrumbs').textContent =
+      (d.breadcrumbs || []).map(c => c.label).filter(Boolean).join(' › ');
+    const kind = d.kind === 'term' ? 'Glossary term' : d.kind === 'provision' ? 'Provision' : d.kind;
+    document.getElementById('readerMeta').innerHTML = [kind, ...Object.entries(d.meta || {}).map(([k, v]) => `${k}: ${v}`)]
+      .map(s => `<span>${esc(s)}</span>`).join('');
+    body.innerHTML = d.html ? safeHtml(d.html)
+      : d.text ? `<p>${esc(d.text)}</p>` : '<p class="muted">No text stored for this item.</p>';
+    document.getElementById('readerFoot').innerHTML =
+      `<a href="/browse#node=${encodeURIComponent(id)}" target="_blank">Open in Browse ↗</a>
+       <span class="muted">Links in the text jump to that provision or term in the graph.</span>`;
+    body.scrollTop = 0;
+  } catch (err) {
+    body.innerHTML = `<p style="color:#cf222e">${esc(err.message)}</p>`;
+  }
+}
+function closeReader() { reader.classList.remove('open'); }
+document.getElementById('readerClose').addEventListener('click', closeReader);
+reader.addEventListener('click', e => { if (e.target === reader) closeReader(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && reader.classList.contains('open')) closeReader(); });
+// links inside the text: jump to that node in the graph if it is there, otherwise open it in Browse / a new tab
+document.getElementById('readerBody').addEventListener('click', async e => {
+  const cell = e.target.closest('td[data-a]');
+  if (cell) { closeReader(); selectBlock(cell.dataset.a, cell.dataset.b, true); return; }
+  const a = e.target.closest('a[href]'); if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href');
+  try {
+    const d = await api('/api/node?link=' + encodeURIComponent(href));
+    if (byId.has(d.id)) { select(byId.get(d.id), true); openReader(d.id); }
+    else window.open('/browse#node=' + encodeURIComponent(d.id), '_blank');
+  } catch {
+    if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
+  }
+});
+document.getElementById('fit').addEventListener('click', fit);
+document.getElementById('matrixBtn').addEventListener('click', () => { if (bstat) openMatrix(); });
+document.getElementById('blockLinksToggle').addEventListener('change', e => { showBlockLinks = e.target.checked; requestDraw(); });
+document.getElementById('provLinksToggle').addEventListener('change', e => { showProvLines = e.target.checked; requestDraw(); });
+
+const search = document.getElementById('search');
+function doSearch() {
+  const q = search.value.trim().toLowerCase(); if (!q) return;
+  const n = nodes.find(n => (n.label || '').toLowerCase() === q || n.id.toLowerCase() === q)
+         || nodes.find(n => (n.label || '').toLowerCase().startsWith(q))
+         || nodes.find(n => (n.label || '').toLowerCase().includes(q));
+  if (n) select(n, true); else statusEl.textContent = `No match for “${search.value}”`;
+}
+search.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+search.addEventListener('change', doSearch);
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+new ResizeObserver(resize).observe(document.getElementById('stage'));
+resize();
+load().catch(err => { statusEl.textContent = 'Error: ' + err.message; console.error(err); });
+
+// for automated checks
+window.GraphApp = { get view() { return view; }, get sel() { return sel; }, nodes: () => nodes, byId: id => byId.get(id), countOverlaps, rOf: id => rOf(byId.get(id)) };
+</script>
+</body>
+</html>

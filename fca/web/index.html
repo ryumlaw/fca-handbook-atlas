@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FCA Handbook Atlas – Home</title>
+<style>
+  :root { --primary: #2c3e50; --accent: #27ae60; --success: #27ae60; --warning: #e67e22; --error: #e74c3c; --muted: #7f8c8d; --border: #ecf0f1; --bg: #fafbfc; }
+  body { font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; color: var(--primary); background: #fff; }
+  header { background: #fff; border-bottom: 1px solid var(--border); padding: 20px 24px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.5px; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+  nav { display: flex; gap: 2px; align-items: center; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 0; margin-right: 12px; transition: color 0.2s; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--primary); }
+  nav a.on { font-weight: 600; color: var(--accent); border-bottom-color: var(--accent); }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+  .warning { margin: 16px 24px 0; padding: 12px 16px; background: rgba(230, 126, 34, 0.08); border: 1px solid var(--warning); border-radius: 6px; font-size: 14px; }
+  .warning a { color: var(--primary); }
+  .tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tile { flex: 1; min-width: 110px; padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 6px; }
+  .tile b { display: block; font-size: 20px; font-weight: 600; }
+  .tile span { font-size: 13px; color: var(--muted); }
+  .intro p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 20px;">
+    <h1 style="width: 280px; margin: 0; text-align: center;">FCA Handbook Atlas</h1>
+    <nav><a href="/" class="on">Home</a><a href="/update">Update</a><a href="/browse">Browse</a><a href="/graph">Graph</a></nav>
+  </div>
+</header>
+<div class="warning"><b>This is a test, for experimenting only.</b> Do not rely on the data here. It only holds what you have loaded yourself, so it may be out of date or incomplete. For accurate information, use the official <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>.</div>
+<main>
+
+  <div class="card intro">
+    <div class="section-title">About</div>
+    <p>This is a playground for the <a href="https://api.handbook.fca.org.uk" target="_blank" rel="noopener">FCA API</a>.
+    It shows what you can do with it: download the FCA Handbook automatically, keep a local copy, and build
+    things on top of that copy.</p>
+    <p>The handbook data is not included in this project. You build your own local copy by going to the
+    <a href="/update">Update</a> page to download and load it. Your copy is <b id="snap-date">…</b>.</p>
+    <p>To download anything, you need your own FCA API token, set in the <code>.env</code> file (see the
+    README).</p>
+  </div>
+
+  <div class="card intro">
+    <div class="section-title">What you can do with it</div>
+    <p><b>Fetch and load.</b> The tool pulls the handbook tree, glossary and every chapter from the API, and
+    loads them into a local database. Running it again only downloads what has changed.</p>
+    <p><b>Keep your own copy.</b> Once it is local, you have the whole handbook to yourself, with no network needed
+    to read it. Because each download is dated, you can also track how the text changes over time.</p>
+    <p><b>Browse.</b> Read provisions and search the text in <a href="/browse">Browse</a>.</p>
+    <p><b>Stats and graph.</b> The numbers above summarise the handbook. The <a href="/graph">Graph</a> shows how
+    provisions link to each other and to the glossary, which already gives a lot of useful information.</p>
+    <p><b>Going further.</b> This is a first experiment. There are much bigger ideas than this one, because the
+    handbook is available as machine-readable provisions, not just as pages to read. That opens up far more than
+    a browser can show, and this project could grow to do much more with it.</p>
+  </div>
+
+  <div class="card">
+    <div class="section-title">The handbook in a nutshell</div>
+    <div class="tiles" id="counts"></div>
+  </div>
+
+  <div class="card intro">
+    <div class="section-title">Licence</div>
+    <p>The FCA Handbook text is licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>,
+    as stated in the FCA Handbook terms and conditions on the <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>. Please check those terms for the official wording.</p>
+  </div>
+</main>
+
+<script>
+const fmtDate = s => s ? new Date(s).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"}) : "an unknown date";
+
+async function loadSnapshotDate() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    const t = s.units.tree && s.units.tree.loaded_at;
+    document.getElementById("snap-date").textContent = t ? "loaded on " + fmtDate(t) : "not loaded yet";
+  } catch (e) { /* server not reachable: keep the placeholder */ }
+}
+
+async function loadCounts() {
+  try {
+    const s = await (await fetch("/api/stats")).json();
+    const tile = (label, n) => `<div class="tile"><b>${(n ?? 0).toLocaleString()}</b><span>${label}</span></div>`;
+    document.getElementById("counts").innerHTML = [
+      tile("modules", s.block), tile("sourcebooks", s.sourcebook), tile("chapters", s.chapter),
+      tile("sections", s.section), tile("provisions", s.provision), tile("glossary terms", s.term),
+      tile("cross-references", s.edges)].join("");
+  } catch (e) { /* server not reachable: keep the last numbers */ }
+}
+loadSnapshotDate();
+loadCounts();
+</script>
+</body>
+</html>
