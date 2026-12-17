@@ -54,7 +54,7 @@
 <header>
   <div style="display: flex; justify-content: center; align-items: center; width: 100%; gap: 20px;">
     <h1 style="width: 280px; margin: 0; text-align: center;">FCA Handbook Atlas</h1>
-    <nav><a href="/">Home</a><a href="/update">Update</a><a href="/browse" class="on">Browse</a><a href="/graph">Graph</a></nav>
+    <nav><a href="/">Home</a><a href="/update">Download</a><a href="/browse" class="on">Browse</a><a href="/graph">Graph</a></nav>
   </div>
 </header>
 <div class="warning"><b>This is a test, for experimenting only.</b> Do not rely on the data here. It only holds what you have loaded yourself, so it may be out of date or incomplete. For accurate information, use the official <a href="https://www.handbook.fca.org.uk/" target="_blank" rel="noopener">FCA Handbook website</a>.</div>
@@ -147,7 +147,7 @@ function contents(children) {  // block / sourcebook / root: list what is inside
 
 function outline(d) {  // chapter / section: the provisions themselves, grouped by section
   if (!d.outline.length)
-    return `<p class="muted">No provisions loaded for this ${d.kind} yet. Fetch it on the <a href="/update">Update</a> page.</p>`;
+    return `<p class="muted">No provisions loaded for this ${d.kind} yet. Fetch it on the <a href="/update">Download</a> page.</p>`;
   return d.outline.map(g => `
     ${d.kind === "chapter" ? `<h3 class="sec">${g.id ? nodeLink(g.id, g.label, "section") : esc(g.label)}</h3>` : ""}
     ${g.provisions.map(p => `<div class="prov">
@@ -183,7 +183,7 @@ async function sidebar(d) {
   const items = list.children || [];
   $("side").innerHTML = `<b>${esc(title || "Contents")}</b>` + (items.length
     ? `<ul class="list">${items.map(c => `<li class="${c.id === d.id ? "cur" : ""}">${kindTag(c.kind)}${nodeLink(c.id, c.label, c.kind)}</li>`).join("")}</ul>`
-    : `<p class="muted">${d.kind === "chapter" ? "No provisions yet: fetch this chapter on the Update page." : "Nothing below this."}</p>`);
+    : `<p class="muted">${d.kind === "chapter" ? "No provisions yet: fetch this chapter on the Download page." : "Nothing below this."}</p>`);
 }
 
 // ---- search

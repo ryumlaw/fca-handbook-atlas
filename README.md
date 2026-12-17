@@ -47,7 +47,7 @@ You can also start the download from the web page. Run `fca web`, then open http
 The web page has four pages:
 
 - **Home:** what the project is, and how much of the handbook you have loaded.
-- **Update:** download and load the handbook, or parts of it.
+- **Download:** download and load the handbook, or parts of it.
 - **Browse:** read the handbook and search it.
 - **Graph:** see how provisions and glossary terms refer to each other.
 
