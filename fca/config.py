@@ -9,6 +9,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+# Folder that holds data/ and logs/. Default: the project folder.
+STORAGE_DIR = Path(os.getenv("FCA_STORAGE_DIR", "").strip() or ROOT)
 
 
 class ConfigError(RuntimeError):
@@ -50,7 +53,7 @@ class Paths:
         return self.root / rel_path
 
 
-PATHS = Paths(ROOT)
+PATHS = Paths(STORAGE_DIR)
 
 
 @dataclass(frozen=True)
